@@ -5,24 +5,17 @@ Zipnish how to's
 
 Prerequisites
 -------------
-Zipnish runs on top of Varnish, currently - the Varnish supported version is 4. Data storage is based on MySQL, therefore a running instance of a MySQL server will be required.
+Zipnish runs on top of Varnish, currently - the Varnish supported version is 4. Data storage is based on MySQL, therefore a running instance of MySQL server will be required.
 
-If you are running Zipnish straight from the source code, a few packages will be required, use PIP to have them installed:
- 
+Following pip packages are required
   - simplemysql
   - mysql-python
   - mysql-connector-python
   - crochet (twisted included)
-  - tabulate
   - flask
   - flask-sqlalchemy
   - flask-script
 
-
-In addition, the following libraries are also required:
-
-- python-dev
-- libmysqlclient-dev (Debian/Ubuntu)
 
 Required Configuration
 ---------------------
@@ -37,66 +30,15 @@ CREATE DATABASE microservice;
 GRANT ALL PRIVILEGES ON microservice.*  TO 'microservice'@'localhost';
 ```
 
-The tables schema is to be found under the following path in the source code: 
-> **Path:** /zipnish/provisioning/roles/mysql-server/files/schema.sql 
-
-Run this schema file in the MySQL context in order to ensure the correct table structure.
-
-*Example:*
-
-```sh
-$ mysql -u microservice -p microservice < schema.sql
-```
 #### LogReader configuration.
 The LogReader component has a set of several required settings in order to be it fully functional. By default, these settings will be found either under:
 > **Path:** /etc/zipnish/zipnish.cfg; or in the local default.cfg; 
 
 A brief description for each of these settings is given in the config file.
 
-*Example:*
-```ini
-[Database]
-# Db settings for the MySql connection.
-# LogReader stores varnishlog data in its own db.
-
-# MySql host
-host = 127.0.0.1
-
-# Database name
-db_name = microservice
-
-# User name
-user = microservice
-
-# Password
-pass = PassWord
-
-# Connection keep-alive
-keep_alive = true
-
-# Truncate tables
-truncate_tables = false
-
-[Cache]
-# Defines which cache to fetch logs from.
-# Name of the cache (same value sent via the -n argument)
-# name = demo
-
-[Sync]
-# Sleep time when while asking for varnish log. (in seconds).
-splay = 0.5
-
-[Log]
-# Path to the LogReader logfile.
-log_file = /var/log/zipnish/zipnish.log
-
-# Valid log_levels are: DEBUG, INFO, WARNING, ERROR
-log_level = DEBUG
-```
-
 ####UI configuration.
 
-Zipnish is bundled with an UI which will generate graphs displaying how each of the microservice requests have performed. A few settings are required here as well, the UI needs to point to the same MySQL database as the LogReader, as they will share the same data. The following are required as environmnet variables: *DB_HOST*, *DB_PORT*, *DB_USER*, *DB_PASS*, *DB_NAME*.
+Zipnish is bundled with an UI which will generate graphs displaying how each of the microservice requests have performed. A few settings are required here as well, the UI needs to point to the same MySQL database as the LogReader, as they will share the same data. The following are required as environment variables: *DB_HOST*, *DB_PORT*, *DB_USER*, *DB_PASS*, *DB_NAME*.
 
 *Example:*
 
@@ -150,17 +92,34 @@ Run the LogReader
 
 When running from the source code, the LogReader is started by running the *app.py* script located under:
 
->**Path:** /zipnish/log-reader.
+*Example:*
+```sh
+$ cd zipnish/log-reader
+$ python app.py
+```
 
- 
+Otherwise, if installed from its package, LogReader can be started as a service:
+
+*Example:*
+```sh
+$ sudo service log-reader start
+```
+
 Run the UI
 ----------
 
 When running from the source code, the UI will run on your local machine on port *5000*, unless otherwise specified. Before running it, make sure that its configuration points to the correct MySQL setup. 
 
-Example:
+*Example:*
 ```sh
 $ python manage.py runserver
+```
+
+If installed from its package, the UI is also available as a service:
+
+*Example:*
+```sh
+$ sudo service zipnish-ui start
 ```
 
 Zipnish tests
