@@ -32,22 +32,15 @@ GRANT ALL PRIVILEGES ON microservice.*  TO 'microservice'@'localhost';
 
 #### LogReader configuration.
 The LogReader component has a set of several required settings in order to be it fully functional. By default, these settings will be found either under:
-> **Path:** /etc/zipnish/zipnish.cfg; or in the local default.cfg; 
+> **Path:** /etc/zipnish/zipnish.cfg; 
 
 A brief description for each of these settings is given in the config file.
 
 ####UI configuration.
 
-Zipnish is bundled with an UI which will generate graphs displaying how each of the microservice requests have performed. A few settings are required here as well, the UI needs to point to the same MySQL database as the LogReader, as they will share the same data. The following are required as environment variables: *DB_HOST*, *DB_PORT*, *DB_USER*, *DB_PASS*, *DB_NAME*.
+Zipnish is bundled with an UI which will generate graphs displaying how each of the microservice requests have performed. A few settings are required here as well, the UI needs to point to the same MySQL database as the LogReader, as they will share the same data. UI configuration is found under:
 
-*Example:*
-
-```sh
-$ export DB_HOST=localhost
-$ export DB_USER=microservice
-$ export DB_PASS=PassWord
-$ export DB_NAME=microservice
-```
+> **Path:** /etc/zipnish/ui.cfg; 
 
 How does Zipnish become aware of the existing microservices?
 ------------------------------------------------------------
@@ -128,6 +121,5 @@ Zipnish tests
 Currently there are only a few tests available that will validate log data parsing, storage and request timings. The test does not expose any config file, thus the configuration for the MySQL database needs to be done in the *log_test.py* file.
 
 While running, a few requests will be issued against Varnish, Varnishlog will generate log data related to these requests. The LogReader will fetch the Varnishlog data, parse it and extract strictly data that it’s interesting for it self. Stored data and their timings will be compared against random timings which are known in before-hand.
-
 
 
