@@ -68,9 +68,9 @@ the Microservices.
     # disable caching - see further down for another example with caching enabled
     sub vcl_recv {
         if (req.url ~ "^/DemoService") {
-	   set req.backend_hint = DemoMicroservice;
-	   return (pass);
-	}
+           set req.backend_hint = DemoMicroservice;
+           return (pass);
+        }
     }
 ```
 
@@ -95,7 +95,7 @@ the Microservices.
         # add the response headers if this is a cache hit
         if (obj.hits > 0) {
 	    set resp.x-varnish-trace = req.http.x-varnish-trace || req.http x-varnish; 
-            set resp.x-varnish-parent = req.x-varnish
+            set resp.x-varnish-parent = req.http.x-varnish
         }
     }
 
