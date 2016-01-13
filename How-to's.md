@@ -94,7 +94,7 @@ the Microservices.
     sub vcl_deliver {
         # add the response headers if this is a cache hit
         if (obj.hits > 0) {
-	    set resp.x-varnish-trace = req.http.x-varnish-trace || req.http x-varnish; 
+            set resp.x-varnish-trace = req.http.x-varnish-trace || req.http x-varnish; 
             set resp.x-varnish-parent = req.http.x-varnish
         }
     }
