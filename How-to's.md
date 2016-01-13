@@ -55,7 +55,7 @@ the Microservices.
 - All your Microservice nodes need to be declared as backends in the vcl configuration.
 - The vcl_recv() needs to return a pass unless you want to cache responses in Varnish
 
-*Example:*
+*Example with caching disabled:*
 
 ```vcl
     vcl 4.0;
@@ -74,6 +74,8 @@ the Microservices.
     }
 ```
 
+*Example with caching enabled:*
+
 ```vcl
     vcl 4.0;
     
@@ -85,20 +87,23 @@ the Microservices.
     # disable caching - see further down for another example with caching enabled
     sub vcl_recv {
         if (req.url ~ "^/DemoService") {
-	   set req.backend_hint = DemoMicroservice;
-	}
+            set req.backend_hint = DemoMicroservice;
+        }
     }
 
     sub vcl_deliver {
-    	# add the response headers if this is a cache hit
-	if (obj.hits > 0) {
-	   if (! resp.x-varnish-trace) {
-	      set resp.x-varnish-trace = req.x-varnish; # create a trace header
-	}
-    	set resp.x-varnish-parent = req.x-varnish
+        # add the response headers if this is a cache hit
+        if (obj.hits > 0) {
+	    set resp.x-varnish-trace = req.http.x-varnish-trace || req.http x-varnish; 
+            set resp.x-varnish-parent = req.x-varnish
+        }
     }
 
 ```
+
+Please note that enabled caching you have to take caching headers into
+consideration. The normal varnish rules for caching apply.
+
 
 ##### Microservice changes:
 
