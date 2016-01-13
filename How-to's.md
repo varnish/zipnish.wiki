@@ -46,12 +46,14 @@ How does Zipnish become aware of the existing microservices?
 ------------------------------------------------------------
 
 
-In order to have your Microservices integrated in the Zipnish environment, a few changes are required on both parties: Varnish and the Microservices.
+In order to have your Microservices integrated in the Zipnish
+environment, a few changes are required on both parties: Varnish and
+the Microservices.
 
 ##### Varnish changes:
 
 - All your Microservice nodes need to be declared as backends in the vcl configuration.
-- The vcl_recv() needs to return a pass.
+- The vcl_recv() needs to return a pass unless you want to cache responses in Varnish
 
 *Example:*
 
@@ -62,15 +64,45 @@ In order to have your Microservices integrated in the Zipnish environment, a few
         .host = "127.0.0.1";
         .port = "9999";
     }
-    
+
+    # disable caching - see further down for another example with caching enabled
     sub vcl_recv {
-    	return (pass);
+        if (req.url ~ "^/DemoService") {
+	   set req.backend_hint = DemoMicroservice;
+	   return (pass);
+	}
     }
+```
+
+```vcl
+    vcl 4.0;
+    
+    backend DemoMicroservice {
+        .host = "127.0.0.1";
+        .port = "9999";
+    }
+
+    # disable caching - see further down for another example with caching enabled
+    sub vcl_recv {
+        if (req.url ~ "^/DemoService") {
+	   set req.backend_hint = DemoMicroservice;
+	}
+    }
+
+    sub vcl_deliver {
+    	# add the response headers if this is a cache hit
+	if (obj.hits > 0) {
+	   if (! resp.x-varnish-trace) {
+	      set resp.x-varnish-trace = req.x-varnish; # create a trace header
+	}
+    	set resp.x-varnish-parent = req.x-varnish
+    }
+
 ```
 
 ##### Microservice changes:
 
-- On the application side, a couple of http headers are required to be added on the requests.
+- On the application side, a couple of http headers are required to be added to the responses.
 - Headers: *X-Varnish-Trace*,  *X-Varnish-Parent*
 - Since all requests go through Varnish, they will further be picked up by Varnishlog while LogReader fetches its own data from Varnishlog.
 - The main purpose of these headers is to establish the hierarchy among requests.        	
